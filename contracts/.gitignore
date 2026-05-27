@@ -1,0 +1,11 @@
+# Foundry
+out/
+cache/
+broadcast/
+
+# dependencies (re-fetch with `npm i` + the clone commands in README)
+lib/
+node_modules/
+
+# env
+.env

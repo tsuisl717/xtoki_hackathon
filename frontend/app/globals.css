@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  /* 數字（價格 / 倒數 / 統計，全部用緊 tabular-nums）用 JetBrains Mono 對齊；
+     其餘 UI / 正文用 Space Grotesk。明確標 font-mono 嘅元素（地址等）照舊。 */
+  .tabular-nums {
+    @apply font-mono;
+  }
+}
+
+body {
+  /* 平面純黑終端機背景（參考圖無漸變光暈）*/
+  background: #0a0a0a;
+  color: #c9d1d9;
+  min-height: 100vh;
+  /* 手機防橫向溢出（clip 唔似 hidden 咁會整爛 sticky navbar）*/
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* 終端機面板：實色、幼邊、近乎直角 */
+  .card {
+    @apply rounded-md border border-xtoki-border bg-xtoki-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-accent {
+    @apply btn bg-xtoki-accent text-black hover:brightness-110;
+  }
+  .btn-up {
+    @apply btn bg-xtoki-up text-black hover:brightness-110;
+  }
+  .btn-down {
+    @apply btn bg-xtoki-down text-white hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-xtoki-border bg-transparent text-gray-200 hover:border-xtoki-accent/40 hover:bg-white/5;
+  }
+  .input {
+    @apply w-full rounded-md border border-xtoki-border bg-black/40 px-4 py-3 text-lg outline-none focus:border-xtoki-accent;
+  }
+  .pill {
+    @apply rounded-sm px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider;
+  }
+  /* 終端機 key 標籤：細、大寫、加字距、暗灰 */
+  .label {
+    @apply text-[11px] uppercase tracking-[0.14em] text-xtoki-dim;
+  }
+}
