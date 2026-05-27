@@ -5,7 +5,7 @@ import { fmtUsd } from "@/lib/format";
 import { SECONDS_PER_BLOCK } from "@/lib/constants";
 import { useI18n } from "@/lib/i18n";
 
-/** 相對 strike 偏離 ~0.4% 就接近一面倒（短線 ETH 夠刺激）*/
+/** 相對 strike 偏離 ~0.4% 就接近一面倒（短線 OKB 夠刺激）*/
 const SENS = 0.004;
 const TEAL = "45,212,191";
 const ROSE = "244,63,94";
@@ -22,7 +22,7 @@ type Mode = "open" | "active" | "settled";
 
 /**
  * VS Bar（左右對波 / 拔河）：UP 喺左綠、DOWN 喺右紅。
- * - active：跟即時 ETH 價 vs 起始價滑動，領先嗰邊波氣強啲。
+ * - active：跟即時 OKB 價 vs 起始價滑動，領先嗰邊波氣強啲。
  * - settled：定格喺結算結果，贏面嗰邊發光。
  * - open：起始價未定，中性 50/50。
  */

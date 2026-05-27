@@ -200,7 +200,7 @@ export default function ReferralPage() {
   );
 }
 
-/** 地址 → Etherscan 新分頁連結（冇瀏覽器嘅鏈就純文字）*/
+/** 地址 → 區塊瀏覽器新分頁連結（冇瀏覽器嘅鏈就純文字）*/
 function AddrLink({ addr, className, children }: { addr: string; className?: string; children: ReactNode }) {
   const href = explorerAddress(addr);
   if (!href) return <span className={className}>{children}</span>;

@@ -9,7 +9,7 @@ export function NetworkGuard() {
   const { switchChain, isPending, error } = useSwitchChain();
   const { t } = useI18n();
 
-  // 未連 / 已經喺 Sepolia → 唔顯示
+  // 未連 / 已經喺 X Layer → 唔顯示
   if (!isConnected || chainId === SUPPORTED_CHAIN.id) return null;
 
   return (

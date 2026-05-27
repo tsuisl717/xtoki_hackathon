@@ -4,7 +4,7 @@ import { usePrice } from "@/lib/price";
 import { fmtUsd } from "@/lib/format";
 import { FEED_LABEL } from "@/lib/constants";
 
-export function EthPriceTicker() {
+export function OkbPriceTicker() {
   const { price, dir } = usePrice();
   const color = dir === "up" ? "text-xtoki-up" : dir === "down" ? "text-xtoki-down" : "text-gray-300";
 

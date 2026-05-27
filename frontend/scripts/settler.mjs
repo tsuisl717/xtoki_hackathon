@@ -4,7 +4,7 @@
 // （block.number >= expiryBlock）就帶 Pyth 報價自動 settle。gas 跟場數，極少。
 //
 // 跑法（喺 frontend/ 目錄）：
-//   .env.local 要有： SETTLER_PRIVATE_KEY（獨立戶口，有少少 ETH 做 gas）
+//   .env.local 要有： SETTLER_PRIVATE_KEY（獨立戶口，有少少 OKB 做 gas）
 //                     NEXT_PUBLIC_GAME_ADDRESS、NEXT_PUBLIC_RPC_URL
 //   npm run settler
 //
@@ -12,9 +12,8 @@
 // ----------------------------------------------------------------------------
 
 import { readFileSync, existsSync } from "node:fs";
-import { createPublicClient, createWalletClient, http, parseAbi } from "viem";
+import { createPublicClient, createWalletClient, http, parseAbi, defineChain } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { sepolia } from "viem/chains";
 
 function loadEnv(file) {
   if (!existsSync(file)) return;
@@ -30,12 +29,20 @@ loadEnv(".env.local");
 loadEnv(".env");
 if (process.env.SETTLER_INSECURE_TLS === "1") process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
-const RPC = process.env.NEXT_PUBLIC_RPC_URL || "https://ethereum-sepolia-rpc.publicnode.com";
+const RPC = process.env.NEXT_PUBLIC_RPC_URL || "https://rpc.xlayer.tech";
+const CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 196);
+// X Layer 鏈（OKB 做 gas）；196 = mainnet、1952 = testnet。
+const xLayer = defineChain({
+  id: CHAIN_ID,
+  name: CHAIN_ID === 196 ? "X Layer" : "X Layer Testnet",
+  nativeCurrency: {name: "OKB", symbol: "OKB", decimals: 18},
+  rpcUrls: {default: {http: [RPC]}},
+});
 const BLITZ = process.env.NEXT_PUBLIC_GAME_ADDRESS;
 const HERMES = process.env.NEXT_PUBLIC_HERMES_URL || "https://hermes.pyth.network";
 const PRICE_ID =
-  process.env.NEXT_PUBLIC_ETH_USD_PRICE_ID ||
-  "0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace";
+  process.env.NEXT_PUBLIC_OKB_USD_PRICE_ID ||
+  "0xd6f83dfeaff95d596ddec26af2ee32f391c206a183b161b7980821860eeef2f5";
 const POLL_MS = Number(process.env.SETTLER_POLL_MS || 8000);
 const DRY_RUN = process.env.SETTLER_DRY_RUN === "1";
 
@@ -61,8 +68,8 @@ const pythAbi = parseAbi(["function getUpdateFee(bytes[] updateData) view return
 
 const STATUS_ACTIVE = 2;
 const account = DRY_RUN ? undefined : privateKeyToAccount(PK);
-const publicClient = createPublicClient({ chain: sepolia, transport: http(RPC) });
-const walletClient = DRY_RUN ? undefined : createWalletClient({ account, chain: sepolia, transport: http(RPC) });
+const publicClient = createPublicClient({ chain: xLayer, transport: http(RPC) });
+const walletClient = DRY_RUN ? undefined : createWalletClient({ account, chain: xLayer, transport: http(RPC) });
 
 let pythAddr;
 

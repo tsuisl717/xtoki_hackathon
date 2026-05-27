@@ -35,8 +35,6 @@ export const IS_MAINNET =
 
 /** 區塊瀏覽器 base（按 chain）。本地鏈冇瀏覽器 → 空。*/
 const EXPLORERS: Record<number, string> = {
-  1: "https://etherscan.io",
-  11155111: "https://sepolia.etherscan.io",
   196: "https://www.oklink.com/x-layer",
   195: "https://www.oklink.com/x-layer-testnet",
   1952: "https://www.oklink.com/x-layer-testnet",

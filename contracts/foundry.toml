@@ -24,11 +24,5 @@ bracket_spacing = false
 int_types = "long"
 
 [rpc_endpoints]
-mainnet = "${MAINNET_RPC_URL}"
-sepolia = "${SEPOLIA_RPC_URL}"
 xlayer_testnet = "${XLAYER_TESTNET_RPC_URL}"
 xlayer = "${XLAYER_RPC_URL}"
-
-[etherscan]
-mainnet = { key = "${ETHERSCAN_API_KEY}" }
-sepolia = { key = "${ETHERSCAN_API_KEY}" }

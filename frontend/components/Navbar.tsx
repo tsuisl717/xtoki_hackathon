@@ -11,7 +11,7 @@ import { LangSwitch } from "./LangSwitch";
 import { useIsOwner } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { IS_MAINNET } from "@/lib/contracts";
-import { EthPriceTicker } from "./EthPriceTicker";
+import { OkbPriceTicker } from "./OkbPriceTicker";
 
 const links = [
   { href: "/", labelKey: "nav.lobby" },
@@ -71,7 +71,7 @@ export function Navbar() {
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <div className="hidden lg:block">
-            <EthPriceTicker />
+            <OkbPriceTicker />
           </div>
           <div className="hidden lg:block">
             <XTokiBalance />
@@ -127,7 +127,7 @@ export function Navbar() {
             </div>
             <div className="flex items-center justify-between">
               <XTokiBalance />
-              <EthPriceTicker />
+              <OkbPriceTicker />
             </div>
           </div>
         </nav>

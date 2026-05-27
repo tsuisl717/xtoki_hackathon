@@ -1,46 +1,46 @@
 # xToki settler bot
 
-獨立 bot：X Layer 鏈上冇 Pyth，所以呢個 bot 充當「**餵價 + 自動開獎**」。每隔 `SETTLER_POLL_MS`：
+A standalone bot: there is no Pyth on X Layer, so this bot acts as the "**price feeder + auto settler**". Every `SETTLER_POLL_MS`:
 
-1. 攞 **Pyth Hermes** OKB/USD 真價 → `OkbPriceOracle.setPrice()`（battle 起始 / 結算讀呢個）；
-2. 掃 xToki，見到 active battle 夠 block（`block.number >= expiryBlock`）就 `settle()`。
+1. Fetch the real **Pyth Hermes** OKB/USD price → `OkbPriceOracle.setPrice()` (battle start / settle reads this);
+2. Scan xToki, and when an active battle has reached its block (`block.number >= expiryBlock`), call `settle()`.
 
-settler 戶口 = oracle `updater`（least-privilege，只可 `setPrice`），要有少少 X Layer OKB 做 gas。可部署上 Railway 等平台 24/7 無人值守。
+The settler account = the oracle `updater` (least-privilege, can only `setPrice`), and needs a little X Layer OKB for gas. It can be deployed to Railway or similar platforms for unattended 24/7 operation.
 
-## 本地跑
+## Run locally
 
 ```bash
 cd bot
 npm install
-cp .env.example .env   # 填下面環境變數
+cp .env.example .env   # fill in the env vars below
 node settler.mjs
 ```
 
-環境變數（`bot/.env` 或 Railway Variables）：
+Env vars (`bot/.env` or Railway Variables):
 
-| Var | 說明 |
+| Var | Description |
 | --- | --- |
-| `SETTLER_PRIVATE_KEY` | settler 私鑰（= oracle updater，有少少 OKB 做 gas）★ |
-| `XTOKI_GAME_ADDRESS` | xToki game 合約地址 ★ |
-| `OKB_ORACLE` | OkbPriceOracle 合約地址 ★ |
-| `RPC_URL` | X Layer RPC（mainnet `https://rpc.xlayer.tech`）|
-| `CHAIN_ID` | `196`（mainnet）/ `1952`（testnet）— 簽名 chainId 要同 RPC 對返 |
-| `SETTLER_POLL_MS` | poll 間隔（預設 8000；`MAX_PRICE_AGE=300s` 內疏啲都得）|
+| `SETTLER_PRIVATE_KEY` | settler private key (= oracle updater, needs a little OKB for gas) ★ |
+| `XTOKI_GAME_ADDRESS` | xToki game contract address ★ |
+| `OKB_ORACLE` | OkbPriceOracle contract address ★ |
+| `RPC_URL` | X Layer RPC (mainnet `https://rpc.xlayer.tech`) |
+| `CHAIN_ID` | `196` (mainnet) / `1952` (testnet) — the signing chainId must match the RPC |
+| `SETTLER_POLL_MS` | poll interval (default 8000; can be sparser, within `MAX_PRICE_AGE=300s`) |
 
-> service URL（Railway 俾嘅 domain）開出嚟係個健康狀態 JSON（settler 地址 / 最新價 / 已結算場數）。
+> The service URL (the domain Railway gives you) serves a health-status JSON (settler address / latest price / number of battles settled).
 
-## 部署上 Railway（推薦，24/7）
+## Deploy to Railway (recommended, 24/7)
 
-1. repo push 上 GitHub。
-2. Railway → **New Project → Deploy from GitHub repo** → 揀 repo。
-3. **Settings → Root Directory** 設 `bot`（只裝 bot 依賴）。
-4. 自動偵測 Node：`npm install` + `npm start`。
-5. **Variables** 加上面啲環境變數。
-6. Deploy → Logs 應該見餵價 log（`OKB $… 已餵 oracle | block … | N 場`）。
+1. Push the repo to GitHub.
+2. Railway → **New Project → Deploy from GitHub repo** → pick the repo.
+3. **Settings → Root Directory** set to `bot` (installs only the bot deps).
+4. Node is auto-detected: `npm install` + `npm start`.
+5. **Variables**: add the env vars above.
+6. Deploy → Logs should show the price-feed log (`OKB $… fed to oracle | block … | N battles`).
 
-## 重要
+## Important
 
-- settler 戶口要有 X Layer OKB（每筆 setPrice / settle 喺 X Layer 約 ~0.000002 OKB；poll 越密用越多）。
-- **唔好同時喺本地同 Railway 用同一個 settler key 跑兩個** → 撞 nonce。
-- 用**專用、低額、唔係 deployer/treasury** 嘅 key 做 settler。Railway Variables 加密儲存，唔好 commit 入 git。
-- oracle `updater` immutable：要換 settler key 就要連 oracle + game 一齊重部署（game.oracle 都係 immutable）。
+- The settler account needs X Layer OKB (each setPrice / settle on X Layer costs ~0.000002 OKB; tighter polling uses more).
+- **Do not run two instances with the same settler key locally and on Railway at the same time** → nonce clashes.
+- Use a **dedicated, low-balance key that is not the deployer/treasury** as the settler. Railway Variables are stored encrypted — don't commit them to git.
+- The oracle `updater` is immutable: to swap the settler key you must redeploy the oracle + game together (game.oracle is also immutable).
