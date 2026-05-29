@@ -22,9 +22,9 @@ contract SwapV4 is Script {
     using StateLibrary for IPoolManager;
 
     IPoolManager constant PM = IPoolManager(0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32);
-    Toki constant TOKI = Toki(0xfA95db5C36C834F2580EDe11e9925A2505C7ACA0);
-    PoolSwapTest constant SWAP_ROUTER = PoolSwapTest(0x66AfEbBc80b21d8481F395f1655096AfE965e92F);
-    IHooks constant HOOK = IHooks(0xAa8041a895F4cc304F5A4351765d5F714cDbC044);
+    Toki constant TOKI = Toki(0xf54C9BFC1F95Eafa8Fe9E71d30de0391BCF6220a);
+    PoolSwapTest constant SWAP_ROUTER = PoolSwapTest(0x74CF91cBa2d1ba69449B31c53f2C47e0843bb4de);
+    IHooks constant HOOK = IHooks(0xE39456b7Dc30698a98E0B955d65B38c562F7c044);
 
     function run() external {
         uint256 pk = vm.envUint("PRIVATE_KEY");

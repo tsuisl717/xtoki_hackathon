@@ -13,13 +13,15 @@ import {IHooks} from "@uniswap/v4-core/src/interfaces/IHooks.sol";
 import {Hooks} from "@uniswap/v4-core/src/libraries/Hooks.sol";
 import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {ModifyLiquidityParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
-import {HookMiner} from "@uniswap/v4-periphery/src/utils/HookMiner.sol";
+// Note: 而家 hardcode salt（off-chain mined via script/mine-hook.mjs）。HookMiner 嘅 MAX_LOOP 16w
+// 喺呢個 bytecode space 入面只覆蓋到 salt 31978（已被 v3 hook 占用），下個 free salt 喺 178077。
+// 換 treasury 或 PoolManager 就要重新 mine 同更新 HOOK_SALT。
 import {LiquidityAmounts} from "@uniswap/v4-periphery/src/libraries/LiquidityAmounts.sol";
 
 import {TokiFeeHook} from "../src/TokiFeeHook.sol";
 import {OkbPriceOracle} from "../src/OkbPriceOracle.sol";
 import {Toki} from "../src/Toki.sol";
-import {xToki} from "../src/xToki.sol";
+import {SatoBlitz} from "../src/SatoBlitz.sol";
 
 /// @notice 真‧Uniswap v4 部署（X Layer mainnet canonical PoolManager + native OKB 池）。
 ///   xToki/native-OKB 池掛 TokiFeeHook；mint OKB 全入 reserve（owner withdrawReserveForPOL 提）。
@@ -44,12 +46,11 @@ contract DeployV4 is Script {
         Toki toki = new Toki(treasury);
         OkbPriceOracle oracle = new OkbPriceOracle(settler);
 
-        // TokiFeeHook 對住 canonical PM 挖址（afterSwap + returnsDelta flags）
+        // TokiFeeHook 對住 canonical PM 挖址（afterSwap + returnsDelta flags = 68）
         uint160 flags = uint160(Hooks.AFTER_SWAP_FLAG | Hooks.AFTER_SWAP_RETURNS_DELTA_FLAG);
-        (address hookAddr, bytes32 salt) =
-            HookMiner.find(CREATE2_DEPLOYER, flags, type(TokiFeeHook).creationCode, abi.encode(PM, treasury));
+        bytes32 salt = bytes32(uint256(178077)); // off-chain mined（mine-hook.mjs）
         TokiFeeHook hook = new TokiFeeHook{salt: salt}(PM, treasury);
-        require(address(hook) == hookAddr, "hook addr mismatch");
+        require((uint160(address(hook)) & 0x3fff) == flags, "hook flags mismatch");
 
         // seed mint：用 native OKB 沿曲線 mint xToki（全入 reserve）
         toki.mint{value: seedOkb}();
@@ -60,7 +61,7 @@ contract DeployV4 is Script {
             currency1: Currency.wrap(address(toki)),
             fee: 3000,
             tickSpacing: 60,
-            hooks: IHooks(hookAddr)
+            hooks: IHooks(address(hook))
         });
 
         // init @ 曲線現價：pool price = token1/token0 = xToki per OKB = 1e18 / spotPrice(OKB per xToki, 1e18定點)
@@ -92,7 +93,7 @@ contract DeployV4 is Script {
             false
         );
 
-        xToki game = new xToki(address(toki), oracle, treasury, uint16(feeBps), minWager);
+        SatoBlitz game = new SatoBlitz(address(toki), oracle, treasury, uint16(feeBps), minWager);
         toki.setGame(address(game));
 
         vm.stopBroadcast();

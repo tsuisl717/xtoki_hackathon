@@ -4,7 +4,7 @@
 
 Mint the **xToki** chip token with native OKB along a **sqrt bonding curve**; take your xToki to play **100-block OKB/USD UP/DOWN one-on-one battles** — winner takes all, no ties. Secondary trading runs on the **official Uniswap v4 pool** (native OKB / xToki), where every swap is charged 0.3% into the treasury via **TokiFeeHook**. There is no Pyth contract on X Layer, so prices are fed by a **settler bot** that pushes Pyth Hermes OKB/USD into a push oracle.
 
-> ⚠️ Hackathon / testing stage. The mainnet deployment uses the token name **xTest (XTEST)**. Unaudited — don't put in large amounts of real money.
+> ⚠️ Hackathon / testing stage. The mainnet deployment uses the token name **xToki (TOKI)**. Unaudited — don't put in large amounts of real money.
 
 ---
 
@@ -14,13 +14,13 @@ Runs on the **official canonical Uniswap v4 PoolManager** + a native OKB pool.
 
 | Contract | Address |
 | --- | --- |
-| Toki (xTest chip token) | `0x8b21Abd0a6E170d632f867882A6dE9bC12C5299e` |
-| xToki (battle game) | `0xF4c1029E876bc17F68645eFE7BC37a792a342102` |
-| OkbPriceOracle (push oracle) | `0x3aDa8D4851D8c7357f4985D68485171960aE8923` |
-| TokiFeeHook (v4 swap fee → treasury) | `0xF397766f5aBc8E0a240a81721619A5A2bb5Bc044` |
+| Toki（xToki chip token) | `0xf54C9BFC1F95Eafa8Fe9E71d30de0391BCF6220a` |
+| xToki (battle game) | `0xb7D8D7BF1b99F6afB71333efCd21eb89cFb27B6D` |
+| OkbPriceOracle (push oracle) | `0xc474c99eBFc181c242ea2806ab462cD272cb91A4` |
+| TokiFeeHook (v4 swap fee → treasury) | `0xE39456b7Dc30698a98E0B955d65B38c562F7c044` |
 | PoolManager (canonical, shared chain-wide) | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` |
-| Swap router (PoolSwapTest) | `0x40637ea6be18E73aF478BAF1EE06fcd4Cb30AC25` |
-| LP router (PoolModifyLiquidityTest) | `0xff9b4C990cA99624F955d8250De8cBD1f8611340` |
+| Swap router (PoolSwapTest) | `0x74CF91cBa2d1ba69449B31c53f2C47e0843bb4de` |
+| LP router (PoolModifyLiquidityTest) | `0x39303f13691468C09F7eB524F8ce9012D6a0D5D9` |
 
 Pool PoolKey: `currency0 = address(0)` (native OKB), `currency1 = xToki`, fee 3000, tickSpacing 60, hooks = TokiFeeHook. Explorer: [OKLink X Layer](https://www.oklink.com/x-layer).
 
